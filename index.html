@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f2c500">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; connect-src 'self' https://*.supabase.co; img-src 'self' data:">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Crew Payroll</title>
+<style id="css">
+:root{--bg:#e6e7e8;--panel:#fff;--ink:#23282d;--mute:#5d666e;--line:#c9cdd1;--hi:#f2c500;--hi-ink:#23282d;--rust:#b4502f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171a1d;--panel:#23282d;--ink:#eceeef;--mute:#9aa3aa;--line:#3a4148;--rust:#e0805f}}
+:root[data-theme="dark"]{--bg:#171a1d;--panel:#23282d;--ink:#eceeef;--mute:#9aa3aa;--line:#3a4148;--rust:#e0805f}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,Arial,sans-serif;display:flex;flex-direction:row;overflow:hidden}
+header{padding:12px 16px;background:var(--hi);color:var(--hi-ink);display:flex;align-items:center;gap:10px}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;margin:0}
+h1{font-size:1.7rem;line-height:1.1}
+h2{font-size:1.25rem;margin:18px 0 8px}
+#screen{flex:1;overflow-y:auto;padding:14px 14px 20px;touch-action:pan-y;max-width:720px;width:100%;margin:0 auto}
+
+label{display:block;font-size:.85rem;color:var(--mute);margin-bottom:3px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:9px}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--hi);outline-offset:1px}
+button{font:600 1rem Barlow,Arial,sans-serif;color:var(--ink);cursor:pointer}
+.btn{padding:10px 14px;border-radius:4px;border:1px solid var(--line);background:var(--panel)}
+.btn.main{background:var(--hi);border-color:var(--hi);color:var(--hi-ink)}
+.btn.bad{color:var(--rust)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pills{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:12px}
+.pill{border:1px solid var(--line);background:var(--panel);border-radius:4px;padding:6px 0;line-height:1.2}
+.pill small{display:block;font-weight:400;color:var(--mute)}
+.pill.on{background:var(--hi);border-color:var(--hi);color:var(--hi-ink)}.pill.on small{color:var(--hi-ink)}
+.wk{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.wk b{font-size:1.1rem}.mute{color:var(--mute);font-size:.9rem}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.three button{padding:12px 0;border:1px solid var(--line);background:var(--bg);border-radius:4px}
+.three button.on{background:var(--hi);border-color:var(--hi);color:var(--hi-ink)}
+.swipe{position:relative;overflow:hidden;border-radius:6px;margin-bottom:10px;border:1px solid var(--line)}
+.del{position:absolute;right:0;top:0;bottom:0;width:84px;border:0;background:var(--rust);color:#fff}
+.front{position:relative;background:var(--panel);padding:12px;transition:transform .2s}
+.swipe.open .front{transform:translateX(-84px)}
+.total{background:var(--hi);color:var(--hi-ink);border-radius:6px;padding:14px;margin-bottom:12px}
+.total b{display:block;font:700 2.2rem/1.1 "Barlow Condensed","Arial Narrow",Arial,sans-serif}
+.empty{padding:24px;text-align:center;color:var(--mute)}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:5}
+#sheet.show{display:flex}
+#sheet .in{background:var(--panel);width:100%;max-width:720px;border-radius:12px 12px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+.ln{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line)}
+.ln{gap:12px}.ln b{text-align:right}
+.fc{width:100%;height:auto;display:block}
+.fc rect,.fc polygon{fill:var(--panel);stroke:var(--ink);stroke-width:1.2}
+.fc .dd{fill:var(--hi)}
+.fc text{fill:var(--ink);font:500 11px Barlow,Arial,sans-serif;text-anchor:middle;dominant-baseline:central}
+.fc path{stroke:var(--mute);fill:none;stroke-width:1.2}
+.fc marker path{stroke:var(--mute)}
+pre{margin:0 0 8px;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:4px;overflow:auto;max-height:320px;font:12px/1.45 ui-monospace,Consolas,monospace;white-space:pre;color:var(--ink)}
+summary{font-weight:600;cursor:pointer;padding:8px 0}
+input[type=file]{padding:7px}
+.app-downloads{margin-top:8px;text-align:left}
+.download-link{display:block;text-align:center;text-decoration:none;margin:8px 0}
+.download-note{font-size:.78rem;margin-bottom:0}
+#login{position:fixed;inset:0;background:var(--bg);z-index:9;display:none;align-items:center;justify-content:center;padding:20px}
+#login.show{display:flex}
+#login .in{width:100%;max-width:360px;display:grid;gap:10px;text-align:center}
+#login .btn{padding:14px;font-size:1.05rem}
+#side{width:240px;flex:none;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow-y:auto}
+#main{flex:1;min-width:0;display:flex;flex-direction:column;height:100%}
+#acct{padding:16px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center}
+#acct .btn{grid-column:1/3}
+.av{width:44px;height:44px;border-radius:50%;background:var(--hi);color:var(--hi-ink);display:grid;place-items:center;font:700 1.3rem "Barlow Condensed","Arial Narrow",Arial,sans-serif}
+.who{min-width:0}.who b,.who span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav{display:flex;flex-direction:column;padding:8px 0}
+nav button{border:0;border-left:4px solid transparent;border-radius:0;background:none;padding:14px 16px;text-align:left;font:600 1rem Barlow,Arial,sans-serif;color:var(--mute);cursor:pointer}
+nav button.on{border-left-color:var(--hi);color:var(--ink);background:var(--bg)}
+#menu{display:none;background:none;border:0;font-size:1.6rem;line-height:1;padding:2px 6px;color:var(--hi-ink)}
+#scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:7}
+@media (max-width:760px){#side{position:fixed;top:0;bottom:0;left:0;z-index:8;transform:translateX(-100%);transition:transform .2s;padding-top:env(safe-area-inset-top,0px)}#side.open{transform:none}#scrim.show{display:block}#menu{display:block}}
+</style>
+</head>
+<body>
+<aside id="side"><div id="acct"></div><nav id="nav"></nav></aside>
+<div id="scrim"></div>
+<div id="main"><header><button type="button" id="menu" aria-label="Menu">&#9776;</button><h1>Crew Payroll</h1></header><div id="screen"></div></div>
+<div id="login" class="show"><div class="in"><h1>Crew Payroll</h1><p class="mute">Log in or create an account</p>
+<div class="three" style="grid-template-columns:1fr 1fr"><button type="button" data-m="in" class="on">Log in</button><button type="button" data-m="up">Sign up</button></div>
+<input id="lname" placeholder="Full name" autocomplete="name" style="display:none"><input id="lmail" type="email" placeholder="Email" autocomplete="email"><input id="lpass" type="password" placeholder="Password (6+ characters)" autocomplete="current-password">
+<button type="button" class="btn main" id="lgo">Log in</button>
+<div id="gwrap"><p class="mute">or</p><button type="button" class="btn" data-p="google">Continue with Google</button></div>
+<p class="mute" id="lmsg">Checking sign-in...</p><p class="mute" id="lnote"></p>
+<div class="card app-downloads" aria-label="Download Crew Payroll apps">
+<h2 style="margin-top:0">Download Crew Payroll App</h2>
+<p class="mute">Install Crew Payroll on your computer or Android phone.</p>
+<a class="btn main download-link" href="downloads/Crew-Payroll-Setup.exe" download>Download Desktop App (Windows .exe)</a>
+<a class="btn download-link" href="downloads/Crew-Payroll-Android.apk" download>Download Mobile App (Android .apk)</a>
+<p class="mute download-note">Installers will be available here once the app packages are published.</p>
+</div>
+</div></div>
+<div id="sheet"><div class="in" id="sin"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script id="js">
+var TABS=[["att","Attendance"],["wrk","Workers"],["pay","Payroll"],["set","Settings"],["abt","About"]];
+var DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+function pad(n){return n<10?"0"+n:""+n}
+function monday(){var d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+var KEY="crewpay",S=null;function loadState(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||!S.roles)S={week:monday(),hpd:8,mult:1.25,nid:5,roles:[{id:1,n:"Laborer",r:600},{id:2,n:"Mason",r:750},{id:3,n:"Carpenter",r:750},{id:4,n:"Foreman",r:900}],workers:[]};
+S.theme=S.theme||"auto"}
+loadState();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function money(x){return x.toLocaleString("en-PH",{style:"currency",currency:"PHP"})}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function num(v){var x=parseFloat(v);return isNaN(x)||x<0?0:x}
+function role(id){for(var i=0;i<S.roles.length;i++)if(S.roles[i].id==id)return S.roles[i];return S.roles[0]}
+function wk(id){return S.workers.filter(function(w){return w.id==id})[0]}
+function pay(w){var r=role(w.role).r,d=0;w.att.forEach(function(a){d+=a});var h=r/(S.hpd||8),base=d*r,ot=w.ot*h*S.mult,g=base+ot;return{days:d,rate:r,base:base,ot:ot,gross:g,net:g-w.ded}}
+function dateOf(i){var d=new Date(S.week+"T00:00:00");d.setDate(d.getDate()+i);return d}
+var tab="att",day=0,confirmReset=false;
+function pickDay(){var t=Math.round((new Date(new Date().toDateString())-dateOf(0))/864e5);day=t>=0&&t<7?t:0}pickDay();
+function theme(){document.documentElement.setAttribute("data-theme",S.theme=="auto"?"":S.theme)}
+
+function render(){
+var u=typeof USER!="undefined"&&USER;
+$("acct").innerHTML='<div class="av">'+esc((u?u.name:"G").charAt(0).toUpperCase())+'</div><div class="who"><b>'+esc(u?u.name:"Guest")+'</b><span class="mute">'+esc(u?u.email:"Data stays on this device")+'</span></div>'+(u?'<button type="button" class="btn bad" data-act="out">Sign out</button>':"");
+$("nav").innerHTML=TABS.map(function(t){return'<button type="button" class="'+(t[0]==tab?"on":"")+'" data-tab="'+t[0]+'">'+t[1]+"</button>"}).join("");
+var h="";
+if(tab=="att"){
+h+='<div class="pills">'+DAYS.map(function(n,i){return'<button type="button" class="pill'+(i==day?" on":"")+'" data-day="'+i+'">'+n+"<small>"+dateOf(i).getDate()+"</small></button>"}).join("")+"</div>";
+var here=S.workers.filter(function(w){return w.att[day]>0}).length;
+h+='<p class="mute">'+here+" of "+S.workers.length+" workers present on "+DAYS[day]+". Swipe left or right to change the day.</p>";
+if(!S.workers.length)h+='<div class="empty">No workers yet. Open the Workers tab to add your crew.</div>';
+S.workers.forEach(function(w){var a=w.att[day];
+h+='<div class="card" data-w="'+w.id+'"><div class="wk"><b>'+esc(w.name||"Unnamed")+'</b><span class="mute">'+esc(role(w.role).n)+'</span></div><div class="three">'+
+[[0,"Absent"],[.5,"Half day"],[1,"Present"]].map(function(o){return'<button type="button" class="'+(a===o[0]?"on":"")+'" data-set="'+o[0]+'">'+o[1]+"</button>"}).join("")+"</div></div>"});
+}
+if(tab=="wrk"){
+h+='<p class="mute">Swipe a worker to the left to delete.</p>';
+if(!S.workers.length)h+='<div class="empty">No workers yet.</div>';
+S.workers.forEach(function(w){
+h+='<div class="swipe" data-w="'+w.id+'"><button type="button" class="del" data-act="del">Delete</button><div class="front"><div class="grid"><div><label>Name</label><input data-f="name" value="'+esc(w.name)+'" placeholder="Worker name"></div><div><label>Role</label><select data-f="role">'+S.roles.map(function(r){return'<option value="'+r.id+'"'+(r.id==w.role?" selected":"")+">"+esc(r.n)+"</option>"}).join("")+'</select></div><div><label>Overtime hours (week)</label><input type="number" min="0" step="0.5" data-f="ot" value="'+(w.ot||"")+'" placeholder="0"></div><div><label>Deductions (₱)</label><input type="number" min="0" step="1" data-f="ded" value="'+(w.ded||"")+'" placeholder="0"></div></div></div></div>'});
+h+='<button type="button" class="btn main" data-act="addw">Add worker</button>';
+}
+if(tab=="pay"){
+var tot=0;S.workers.forEach(function(w){tot+=pay(w).net});
+h+='<div class="total">Total take-home pay<b>'+money(tot)+'</b><span>Week of '+dateOf(0).toLocaleDateString("en-PH",{month:"short",day:"numeric"})+"</span></div>";
+if(!S.workers.length)h+='<div class="empty">Add workers and attendance to see their pay.</div>';
+S.workers.forEach(function(w){var p=pay(w);
+h+='<button type="button" class="card" style="width:100%;text-align:left" data-slip="'+w.id+'"><div class="wk"><b>'+esc(w.name||"Unnamed")+"</b><b>"+money(p.net)+'</b></div><div class="mute">'+esc(role(w.role).n)+" · "+p.days+" days · tap for payslip</div></button>"});
+}
+if(tab=="set"){
+h+='<h2>Pay week</h2><div class="grid"><div><label>Week starts on</label><input type="date" data-s="week" value="'+S.week+'"></div><div><label>Hours in a work day</label><input type="number" min="1" step="0.5" data-s="hpd" value="'+S.hpd+'"></div><div><label>Overtime multiplier</label><input type="number" min="1" step="0.05" data-s="mult" value="'+S.mult+'"></div><div><label>Appearance</label><select data-s="theme">'+[["auto","Match my phone"],["light","Light"],["dark","Dark"]].map(function(o){return'<option value="'+o[0]+'"'+(S.theme==o[0]?" selected":"")+">"+o[1]+"</option>"}).join("")+"</select></div></div>";
+h+="<h2>Roles and daily rates (₱)</h2>";
+S.roles.forEach(function(r){h+='<div class="swipe" data-r="'+r.id+'"><div class="front"><div class="grid" style="grid-template-columns:1fr 110px auto"><input aria-label="Role" data-f="rn" value="'+esc(r.n)+'"><input aria-label="Daily rate" type="number" min="0" data-f="rr" value="'+r.r+'"><button type="button" class="btn bad" data-act="delrole">Remove</button></div></div></div>'});
+h+='<button type="button" class="btn" data-act="addrole">Add role</button><h2>Data</h2><div class="grid"><button type="button" class="btn" data-act="bk">Download backup</button><button type="button" class="btn" data-act="cp">Copy backup</button></div><label style="margin-top:10px">Restore from a backup file</label><input type="file" id="rf" accept=".json,application/json"><p class="mute" id="bkmsg"></p><button type="button" class="btn bad" data-act="reset">'+(confirmReset?"Tap again to erase everything":"Erase all data")+"</button>";
+}
+if(tab=="abt")h=ABOUT;
+$("screen").innerHTML=h;if(tab=="abt")fillCode();
+}
+
+function slip(id){var w=wk(id),p=pay(w);
+var lines=[["Days worked ("+p.days+" × "+money(p.rate)+")",money(p.base)],["Overtime ("+(w.ot||0)+" hrs)",money(p.ot)],["Gross pay",money(p.gross)],["Deductions","−"+money(w.ded)],["Take-home pay",money(p.net)]];
+var txt="Payslip: "+(w.name||"Unnamed")+" ("+role(w.role).n+")\nWeek of "+S.week+"\n"+lines.map(function(l){return l[0]+": "+l[1]}).join("\n");
+$("sin").innerHTML="<h2 style='margin-top:0'>"+esc(w.name||"Unnamed")+'</h2><div class="mute">'+esc(role(w.role).n)+" · week of "+S.week+"</div>"+lines.map(function(l){return'<div class="ln"><span>'+l[0]+"</span><b>"+l[1]+"</b></div>"}).join("")+'<div class="grid" style="margin-top:14px"><button type="button" class="btn main" data-act="copy" id="cp">Copy payslip</button><button type="button" class="btn" data-act="close">Close</button></div>';
+$("sheet").className="show";$("sheet").dataset.txt=txt}
+
+function go(dir){
+if(tab=="att"){var n=day+dir;if(n>=0&&n<7){day=n;render()}return}
+var i=TABS.map(function(t){return t[0]}).indexOf(tab)+dir;if(i>=0&&i<TABS.length){tab=TABS[i][0];render()}}
+
+var sx=0,sy=0,scr=$("screen");
+scr.addEventListener("pointerdown",function(e){sx=e.clientX;sy=e.clientY});
+scr.addEventListener("pointerup",function(e){var dx=e.clientX-sx,dy=e.clientY-sy;
+if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
+var sw=e.target.closest(".swipe");if(sw){sw.classList.toggle("open",dx<0);return}
+go(dx<0?1:-1)});
+
+$("side").addEventListener("click",function(e){var t=e.target.dataset;if(t.tab){tab=t.tab;confirmReset=false;closeMenu();render()}else if(t.act=="out"){closeMenu();signOut()}});
+function closeMenu(){$("side").classList.remove("open");$("scrim").classList.remove("show")}
+$("menu").addEventListener("click",function(){$("side").classList.toggle("open");$("scrim").classList.toggle("show")});
+$("scrim").addEventListener("click",closeMenu);
+scr.addEventListener("click",function(e){var t=e.target,c=t.closest("[data-w]"),w=c&&wk(c.dataset.w);
+if(t.dataset.day!==undefined){day=+t.dataset.day;render()}
+else if(t.dataset.set!==undefined&&w){w.att[day]=parseFloat(t.dataset.set);save();render()}
+else if(t.closest("[data-slip]")){slip(t.closest("[data-slip]").dataset.slip)}
+else if(t.dataset.act=="addw"){S.workers.push({id:S.nid++,name:"",role:S.roles[0].id,att:[0,0,0,0,0,0,0],ot:0,ded:0});save();render()}
+else if(t.dataset.act=="del"&&w){S.workers=S.workers.filter(function(x){return x!==w});save();render()}
+else if(t.dataset.act=="addrole"){S.roles.push({id:S.nid++,n:"New role",r:0});save();render()}
+else if(t.dataset.act=="delrole"&&S.roles.length>1){var id=t.closest("[data-r]").dataset.r;S.roles=S.roles.filter(function(r){return r.id!=id});S.workers.forEach(function(x){if(x.role==id)x.role=S.roles[0].id});save();render()}
+else if(t.dataset.act=="out"){signOut()}
+else if(t.dataset.act=="bk"){bk()}
+else if(t.dataset.act=="cp"){cp()}
+else if(t.dataset.act=="reset"){if(confirmReset){try{localStorage.removeItem(KEY)}catch(x){}S={week:monday(),hpd:8,mult:1.25,nid:5,roles:[{id:1,n:"Laborer",r:600},{id:2,n:"Mason",r:750},{id:3,n:"Carpenter",r:750},{id:4,n:"Foreman",r:900}],workers:[],theme:"auto"};theme()}confirmReset=!confirmReset;render()}});
+scr.addEventListener("input",function(e){var t=e.target,f=t.dataset.f,s=t.dataset.s;
+if(s){if(s=="week")S.week=t.value||monday();else if(s=="theme"){S.theme=t.value;theme()}else S[s]=num(t.value)||(s=="hpd"?8:1);save();return}
+if(!f)return;var c=t.closest("[data-w]"),w=c&&wk(c.dataset.w),r=t.closest("[data-r]");
+if(w){if(f=="name")w.name=t.value;else if(f=="role")w.role=+t.value;else w[f]=num(t.value)}
+else if(r){var ro=role(r.dataset.r);if(f=="rn")ro.n=t.value;else ro.r=num(t.value)}
+save()});
+$("sheet").addEventListener("click",function(e){var a=e.target.dataset.act;
+if(e.target.id=="sheet"||a=="close")$("sheet").className="";
+if(a=="copy"){var b=e.target;try{navigator.clipboard.writeText($("sheet").dataset.txt).then(function(){b.textContent="Copied"},function(){b.textContent="Copy not available"})}catch(x){b.textContent="Copy not available"}}});
+function msg(t){var m=$("bkmsg");if(m)m.textContent=t}
+function bk(){try{var b=new Blob([JSON.stringify(S,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="crew-payroll-backup.json";document.body.appendChild(a);a.click();a.remove();msg("Backup file saved to your downloads. If nothing downloads, use Copy backup.")}catch(e){msg("Download not available. Use Copy backup.")}}
+function cp(){try{navigator.clipboard.writeText(JSON.stringify(S,null,1)).then(function(){msg("Backup copied. Paste it into a text file and save it as .json.")},function(){msg("Copy not available.")})}catch(e){msg("Copy not available.")}}
+scr.addEventListener("change",function(e){if(e.target.id!="rf"||!e.target.files[0])return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d||!d.roles||!d.workers)throw 0;S=d;S.theme=S.theme||"auto";S.nid=S.nid||100;save();theme();render();msg("Backup restored.")}catch(x){msg("That file is not a valid backup.")}};r.readAsText(e.target.files[0])});
+function fillCode(){var c=document.documentElement.cloneNode(true);["#screen","#nav","#sin"].forEach(function(q){c.querySelector(q).innerHTML=""});c.querySelector("#css").textContent="/* CSS is shown below */";c.querySelector("#js").textContent="/* JavaScript is shown below */";var s={html:"<!DOCTYPE html>\n"+c.outerHTML,css:$("css").textContent,js:$("js").textContent};document.querySelectorAll("pre[data-src]").forEach(function(p){p.textContent=s[p.dataset.src]})}
+var CFG=window.CREW_CONFIG||{},sb=null,USER=null;
+try{if(window.supabase&&CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY)sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY)}catch(e){}
+function cached(){try{var c=JSON.parse(localStorage.getItem("crewpay_user"));return c&&c.id?{id:c.id,email:c.email,user_metadata:{full_name:c.name}}:null}catch(e){return null}}
+function setUser(u){var m=u.user_metadata||{};USER={id:u.id,name:m.full_name||m.name||m.user_name||u.email||"User",email:u.email||""};
+try{localStorage.setItem("crewpay_user",JSON.stringify(USER));KEY="crewpay:"+USER.id;if(!localStorage.getItem(KEY)&&localStorage.getItem("crewpay"))localStorage.setItem(KEY,localStorage.getItem("crewpay"))}catch(e){KEY="crewpay:"+USER.id}
+loadState();pickDay();tab="att";$("lpass").value="";$("login").className="";theme();render()}
+function showLogin(t){USER=null;setMode("in");$("lpass").value="";$("login").className="show";$("lmsg").textContent=t||""}
+function signIn(p){if(!sb){showLogin(CFG.SUPABASE_URL?"Could not load login. Check your connection.":"Login is not set up yet. Add your Supabase keys in config.js.");return}
+$("lmsg").textContent="Opening "+p+"...";sb.auth.signInWithOAuth({provider:p,options:{redirectTo:location.href.split("#")[0].split("?")[0]}}).then(function(r){if(r.error)$("lmsg").textContent=r.error.message})}
+function signOut(){try{localStorage.removeItem("crewpay_user")}catch(e){}if(sb)sb.auth.signOut({scope:"local"}).catch(function(){});showLogin("Signed out.")}
+function boot(){theme();$("gwrap").style.display=sb?"":"none";$("lnote").textContent=sb?"":"Accounts are saved on this device only.";setMode("in");var c=cached();
+if(!sb){if(c)return setUser(c);return showLogin()}
+sb.auth.onAuthStateChange(function(ev,ss){if(ss&&ss.user&&!USER)setUser(ss.user)});
+sb.auth.getSession().then(function(r){var ss=r.data&&r.data.session;if(ss){if(!USER)setUser(ss.user)}else if(c&&!navigator.onLine)setUser(c);else showLogin()}).catch(function(){if(c)setUser(c);else showLogin("No connection. Connect to the internet to sign in the first time.")})}
+var LM="in";
+$("login").addEventListener("click",function(e){var d=e.target.dataset;if(d.m)setMode(d.m);else if(d.p)signIn(d.p);else if(e.target.id=="lgo")submit()});
+$("login").addEventListener("keydown",function(e){if(e.key=="Enter"&&e.target.tagName=="INPUT")submit()});
+function setMode(m){LM=m;$("lname").style.display=m=="up"?"":"none";$("lgo").textContent=m=="up"?"Sign up":"Log in";$("lmsg").textContent="";document.querySelectorAll("#login [data-m]").forEach(function(b){b.className=b.dataset.m==m?"on":""})}
+function submit(){var n=$("lname").value.trim(),e=$("lmail").value.trim().toLowerCase(),p=$("lpass").value,m=$("lmsg");
+if(!/^\S+@\S+\.\S+$/.test(e)){m.textContent="Enter a valid email.";return}
+if(p.length<6){m.textContent="Password must be at least 6 characters.";return}
+if(LM=="up"&&!n){m.textContent="Enter your name.";return}
+m.textContent="Please wait...";(sb?remote(n,e,p):local(n,e,p)).catch(function(x){m.textContent=x.message||"Something went wrong."})}
+function remote(n,e,p){if(LM=="up")return sb.auth.signUp({email:e,password:p,options:{data:{full_name:n}}}).then(function(r){if(r.error)throw r.error;if(r.data.session)setUser(r.data.session.user);else $("lmsg").textContent="Check your email to confirm your account, then log in."});
+return sb.auth.signInWithPassword({email:e,password:p}).then(function(r){if(r.error)throw r.error;setUser(r.data.user)})}
+function hash(p,s){var t=new TextEncoder();return crypto.subtle.importKey("raw",t.encode(p),"PBKDF2",false,["deriveBits"]).then(function(k){return crypto.subtle.deriveBits({name:"PBKDF2",salt:t.encode(s),iterations:100000,hash:"SHA-256"},k,256)}).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
+function local(n,e,p){var A={};try{A=JSON.parse(localStorage.getItem("crewpay_accounts")||"{}")}catch(x){}
+if(!window.crypto||!crypto.subtle)return Promise.reject(new Error("This browser cannot create accounts here."));
+if(LM=="up"){if(A[e])return Promise.reject(new Error("That email already has an account. Log in instead."));
+var s=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(function(x){return x.toString(16).padStart(2,"0")}).join("");
+return hash(p,s).then(function(h){A[e]={name:n,salt:s,hash:h};localStorage.setItem("crewpay_accounts",JSON.stringify(A));setUser({id:"local:"+e,email:e,user_metadata:{full_name:n}})})}
+var a=A[e];if(!a)return Promise.reject(new Error("No account with that email. Sign up first."));
+return hash(p,a.salt).then(function(h){if(h!=a.hash)throw new Error("Wrong password.");setUser({id:"local:"+e,email:e,user_metadata:{full_name:a.name}})})}
+var ABOUT=`<h2>Built with</h2><div class="card">
+<div class="ln"><span>AI</span><b>Claude AI + Claude Code</b></div>
+<div class="ln"><span>IDE</span><b>Visual Studio Code</b></div>
+<div class="ln"><span>Frontend</span><b>HTML, CSS, JavaScript</b></div>
+<div class="ln"><span>Database</span><b>localStorage (on the device)</b></div>
+<div class="ln"><span>Login</span><b>${sb?"Email, Google (Supabase)":"Email and password (this device)"}</b></div>
+<div class="ln"><span>Backend</span><b>${sb?"Supabase Auth (login only)":"None, all on this device"}</b></div></div>
+<h2>Runs on</h2><div class="card">
+<div class="ln"><span>Website</span><b>Any browser</b></div>
+<div class="ln"><span>Desktop</span><b>Electron (Windows, Mac, Linux)</b></div>
+<div class="ln"><span>Mobile</span><b>Installable app (PWA)</b></div></div>
+<p class="mute">The database is the device's own storage, so your payroll data stays on it. ${sb?"Only the sign-in uses Supabase, and after the first sign-in the app works offline.":"Accounts are saved on the device too, so the app works offline."}</p>
+<h2>Flowchart</h2><div class="card"><svg class="fc" viewBox="0 0 400 560" role="img" aria-label="Crew Payroll flowchart">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9"/></marker></defs>
+<rect x="90" y="8" width="120" height="28" rx="14"/><text x="150" y="22">Start</text>
+<path d="M150 36V52" marker-end="url(#ar)"/>
+<polygon points="66,56 246,56 234,90 54,90"/><text x="150" y="73">Read saved data</text>
+<path d="M150 90V106" marker-end="url(#ar)"/>
+<polygon class="dd" points="150,106 240,136 150,166 60,136"/><text x="150" y="136">Valid data?</text>
+<path d="M240 136H258" marker-end="url(#ar)"/><text x="249" y="126">No</text>
+<rect x="262" y="120" width="130" height="32" rx="3"/><text x="327" y="136">Create defaults</text>
+<path d="M150 166V184" marker-end="url(#ar)"/><text x="165" y="177">Yes</text>
+<path d="M327 152V204H264" marker-end="url(#ar)"/>
+<rect x="40" y="188" width="220" height="32" rx="3"/><text x="150" y="204">Apply theme, pick day</text>
+<path d="M150 220V238" marker-end="url(#ar)"/>
+<rect x="40" y="242" width="220" height="32" rx="3"/><text x="150" y="258">render()</text>
+<path d="M150 274V292" marker-end="url(#ar)"/>
+<rect x="40" y="296" width="220" height="32" rx="3"/><text x="150" y="312">Mark attendance, edit workers</text>
+<path d="M150 328V346" marker-end="url(#ar)"/>
+<rect x="40" y="350" width="220" height="32" rx="3"/><text x="150" y="366">save() to localStorage</text>
+<path d="M150 382V400" marker-end="url(#ar)"/>
+<rect x="40" y="404" width="220" height="32" rx="3"/><text x="150" y="420">pay(): base + overtime - deductions</text>
+<path d="M150 436V454" marker-end="url(#ar)"/>
+<polygon points="66,458 246,458 234,492 54,492"/><text x="150" y="475">Show total and payslip</text>
+<path d="M150 492V510" marker-end="url(#ar)"/>
+<rect x="90" y="514" width="120" height="28" rx="14"/><text x="150" y="528">End</text>
+</svg></div>
+<p class="mute">Oval: start/end. Rectangle: process. Diamond: decision. Parallelogram: input/output. The full six-part flowchart is in the project folder (PDF).</p><h2>Source code</h2><p class="mute">The real code running this page. Tap to open.</p><details><summary>HTML</summary><pre data-src="html"></pre></details><details><summary>CSS</summary><pre data-src="css"></pre></details><details><summary>JavaScript</summary><pre data-src="js"></pre></details>`;
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(function(){});
+boot();
+</script>
+</body>
+</html>
